@@ -52,9 +52,15 @@ body{background:#fbf8f1;color:#222;min-height:100vh}
 #dialbpm{font-size:52px;font-weight:700;color:#3b2a22;line-height:1}#dialunit{font-size:13px;color:#888}#dialmeter{font-size:13px;color:#555;margin-top:6px;max-width:70%}
 #dialrow{display:flex;justify-content:space-between;align-items:center;margin-top:6px}#dialrow button{width:44px;height:44px;border-radius:50%;border:1px solid #ddd;background:#fff;font-size:22px}
 #dialx{position:absolute;right:10px;top:8px;border:0;background:none;font-size:20px;color:#888;z-index:2}#dialhint{font-size:12px;color:#999;margin-top:4px}
+#rsec{border:1px solid #e5e0d6;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;background:#fffdf8}.rt{font-size:.85rem;color:#8b3a3a;font-weight:600}
+.seg{display:flex;gap:4px}.seg button{flex:1;min-width:0;padding:7px 0;border:1px solid #ddd;background:#fff;border-radius:8px;font-size:.85rem;color:#555}.seg button.on{background:#8b3a3a;color:#fff;border-color:#8b3a3a}
+#patgrid,#clkgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#clkgrid{grid-template-columns:repeat(4,1fr);gap:5px;margin-top:4px}
+.pb{display:flex;align-items:center;justify-content:center;padding:6px 2px;border:1px solid #ddd;background:#fff;border-radius:8px;color:#444;min-width:0;min-height:42px}.pb svg{width:100%;height:34px;display:block}#clkgrid .pb{min-height:36px;padding:5px 1px}#clkgrid .pb svg{height:28px}.pb .fl{font-size:.82rem;letter-spacing:.06em;line-height:1;color:inherit}.pb.on{border-color:#8b3a3a;background:#fbefe9;color:#8b3a3a}
+#freehint{font-size:.8rem;color:#999}#rhy summary{font-weight:500;font-size:.85rem;color:#777}#metrow{display:flex;justify-content:space-between;align-items:center;gap:8px}#clkhd{font-size:12px;color:#888;margin-top:6px}
 </style></head><body><div id="dialov" style="display:none"><div id="dial"><button id="dialx" aria-label="關閉">✕</button>
 <svg id="dialring" viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="#fff" stroke="#e5ded3" stroke-width="10"/><g id="dialticks"></g><circle id="dialknob" cx="100" cy="8" r="7" fill="#8b3a3a"/></svg>
 <div id="dialc"><div id="dialpulse"></div><div id="dialbpm">60</div><div id="dialunit">BPM</div><div id="dialmeter"></div></div>
+<div id="clkhd">節拍型態</div><div id="clkgrid"></div>
 <div id="dialrow"><button id="dialm">−</button><label class="chk" id="dialonlbl"><input id="dialon" type="checkbox" checked>聲音</label><button id="dialp">＋</button></div>
 <div id="dialhint">左右撥動調整速度</div></div></div>
 <div id="top"><span style="visibility:hidden">極簡練習模式 · Flesch No.5</span><span><button id="metbtn" aria-label="節拍器"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M9 2h6l4.5 19.5H4.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 15 17.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="15" r="1.8" fill="currentColor"/><path id="metslash" d="M3 3 21 21" stroke="#b91c1c" stroke-width="2.4" stroke-linecap="round" style="display:none"/></svg></button><button id="repbtn">📊 報告</button><button id="gear">⚙ 設定</button></span></div>
@@ -62,17 +68,17 @@ body{background:#fbf8f1;color:#222;min-height:100vh}
 <label>曲目<select id="src"><option value="full">音階＋琶音</option><option value="scale">只有音階</option><option value="mode">調式音階</option></select></label>
 <div id="moderow" style="display:none;flex-direction:column;gap:12px"><label>調式<select id="mode"></select></label><label>主音<select id="mtonic"></select></label><div id="modenote" style="display:none"></div></div>
 <label>每弓音數 N（1–24）<input id="n" type="number" min="1" max="24" value="6"></label>
-<label class="chk"><input id="meton" type="checkbox" checked>節拍器聲音</label>
-<label>記譜方式<select id="notation"><option value="simple">簡易（每弓一格）</option><option value="rhythm">依拍號與節奏型</option></select></label>
-<label><span id="bpmlbl">速度 BPM</span>：<span id="bpmv">60</span><input id="bpm" type="range" min="30" max="200" value="60"></label>
-<details id="rhy"><summary>節奏設定</summary>
-<label>拍號<select id="meter"><option value="">預設（每弓一拍，平均分配）</option><option>2/4</option><option>3/4</option><option>4/4</option><option>6/8</option></select></label>
-<div id="rhyopts" style="display:none"><label id="grplbl">拍子分組<select id="grouping"></select></label>
+<div id="rsec"><div class="rt">拍號</div><div id="meterseg" class="seg"></div>
+<div id="freehint">自由：每弓一拍，平均分配。選拍號後可挑節奏型。</div>
+<div id="patwrap" style="display:none"><div class="rt" style="margin-bottom:6px">節奏型</div><div id="patgrid"></div>
+<details id="rhy" style="margin-top:8px"><summary>進階：分組・重音・換弓</summary><div id="rhyopts" style="display:flex;flex-direction:column;gap:10px;margin-top:8px"><label id="grplbl">拍子分組<select id="grouping"></select></label>
 <div class="lbl">節奏型組合（依序循環）</div><div id="seq"></div>
-<div class="rrow"><select id="patadd"></select><button id="patbtn" class="hb">＋加入</button><button id="patclr" class="hb">清除</button></div>
+<div class="rrow"><select id="patadd"></select><button id="patbtn" type="button" class="hb">＋加入</button><button id="patclr" type="button" class="hb">清除</button></div>
 <label>換弓<select id="bowmode"><option value="n">每 N 音（上方設定）</option><option value="beat">每拍（每組）</option><option value="measure">每小節</option></select></label>
-<div class="lbl">重音：點拍子切換 強／中／無 <button id="accreset" class="hb">預設</button></div><div id="accrow"></div>
-<label class="chk"><input id="subdiv" type="checkbox">細分拍點擊聲（八分）</label><label class="chk" style="display:none"><input id="accmarks" type="checkbox">譜上顯示重音記號</label></div></details>
+<div class="lbl">重音：點拍子切換 強／中／無 <button id="accreset" type="button" class="hb">預設</button></div><div id="accrow"></div>
+<label class="chk" style="display:none"><input id="accmarks" type="checkbox">譜上顯示重音記號</label></div></details></div></div>
+<label><span><span id="bpmlbl">速度 BPM</span>：<span id="bpmv">60</span></span><input id="bpm" type="range" min="30" max="200" value="60"></label>
+<div id="metrow"><label class="chk"><input id="meton" type="checkbox" checked>節拍器聲音</label><button id="clkopen" type="button" class="hb">節拍型態 ›</button></div>
 <label>起始弓<select id="startbow"><option value="down">下弓 ⊓</option><option value="up">上弓 V</option></select></label>
 <label>結尾<select id="end"><option value="stop">停止</option><option value="loop">循環</option></select></label>
 <label class="chk"><input id="pdon" type="checkbox">音準偵測（使用麥克風）</label>
@@ -80,7 +86,7 @@ body{background:#fbf8f1;color:#222;min-height:100vh}
 <label>容許誤差：±<span id="tolv">10</span> 音分<input id="tol" type="range" min="3" max="30" step="1" value="10"></label>
 <div id="micstat" style="font-size:.8rem;color:#888">麥克風：未啟用</div>
 <label class="chk" id="accentlbl"><input id="accent" type="checkbox" checked>第一拍加重音</label>
-<label class="chk"><input id="countin" type="checkbox" checked>預備拍（一小節 4 拍）</label>
+<label class="chk"><input id="countin" type="checkbox" checked><span id="countinlbl">預備拍（一小節 4 拍）</span></label>
 <label class="chk"><input id="showprev" type="checkbox" checked>顯示下一弓文字</label></div>
 <div id="stage"><div id="meta"><span id="bowsym"></span><span id="count"></span><span id="beatdot"></span><div id="status"></div>
 </div><div id="notes"></div><div id="tuner" style="display:none"><div id="tnote">—</div><div id="tbar"><div id="tmid"></div><div id="tneedle"></div></div><div id="tcents">—</div></div><div id="rangebar"><span id="rangelbl"></span><button id="rangeclr" class="hb">✕ 清除全部</button></div><div id="staff"><div id="page"></div><div id="rng"></div><div id="box"></div><div id="box2"></div><div id="mark"></div></div><div id="below"><span id="pglbl"></span><div id="preview">下一弓：<span id="prevnotes"></span></div>
@@ -156,6 +162,8 @@ const RH=(function(){
 const PAT={q:{n:"四分音符 ♩",d:[48]},e2:{n:"兩個八分 ♫",d:[24,24]},s4:{n:"四個十六分",d:[12,12,12,12]},tr:{n:"八分三連音",d:[16,16,16]},
  des:{n:"附點八分＋十六分",d:[36,12]},sde:{n:"十六分＋附點八分",d:[12,36]},ess:{n:"八分＋兩個十六分",d:[24,12,12]},sse:{n:"兩個十六分＋八分",d:[12,12,24]},sw:{n:"搖擺（長－短）",d:[32,16]},
  dq:{n:"附點四分 ♩.",d:[72]},e3:{n:"三個八分",d:[24,24,24]},qe:{n:"四分＋八分",d:[48,24]},eq:{n:"八分＋四分",d:[24,48]},s6:{n:"六個十六分",d:[12,12,12,12,12,12]},esse:{n:"八分＋兩個十六分＋八分",d:[24,12,12,24]}};
+const SN={q:"四分",e2:"八分",s4:"十六分",tr:"三連音",des:"附點八分",sde:"反附點",ess:"八＋十六×2",sse:"十六×2＋八",sw:"搖擺",dq:"附點四分",e3:"三個八分",qe:"四分＋八分",eq:"八分＋四分",s6:"六個十六分",esse:"八十六十六八"};
+Object.keys(SN).forEach(k=>{PAT[k].sn=SN[k];});
 const METERS={"2/4":{pulse:48,unit:48,un:"♩",gr:[[1,1]]},"3/4":{pulse:48,unit:48,un:"♩",gr:[[1,1,1]]},"4/4":{pulse:48,unit:48,un:"♩",gr:[[1,1,1,1]]},
  "5/8":{pulse:24,unit:24,un:"♪",gr:[[2,3],[3,2]]},"6/8":{pulse:24,unit:72,un:"♩.",gr:[[3,3]]},"7/8":{pulse:24,unit:24,un:"♪",gr:[[2,2,3],[3,2,2],[2,3,2]]}};
 const plen=id=>PAT[id].d.reduce((a,b)=>a+b,0);
@@ -169,9 +177,12 @@ function patternsFor(cfg){const gs=groups(cfg);return Object.keys(PAT).filter(id
 function defaultSeq(cfg){const gs=new Set(groups(cfg)),s=[];if(gs.has(48))s.push("e2");if(gs.has(72))s.push("e3");return s;}
 const seqOf=cfg=>{const ok=patternsFor(cfg),s=(cfg.seq||[]).filter(id=>ok.includes(id));return s.length?s:defaultSeq(cfg);};
 // notes:[{i,seg,long,n}] in play order -> {ev:[{...,tick,dur}],M,gs,gst,total}
+// one pattern pick per beat-group, in order (shared by apply() and the follow-the-pattern click grid so they stay aligned)
+function picker(cfg){const seq=seqOf(cfg);let ptr=0;
+  return len=>{for(let k=0;k<seq.length;k++){const id=seq[(ptr+k)%seq.length];if(plen(id)===len){ptr=(ptr+k+1)%seq.length;return id;}}return len===72?"e3":"e2";};}
 function apply(notes,cfg){const gs=groups(cfg),M=gs.reduce((a,b)=>a+b,0),gst=gs.map((_,k)=>gs.slice(0,k).reduce((a,b)=>a+b,0)),seq=seqOf(cfg);
-  let ptr=0,q=[],tick=0;const ev=[];
-  const pick=len=>{for(let k=0;k<seq.length;k++){const id=seq[(ptr+k)%seq.length];if(plen(id)===len){ptr=(ptr+k+1)%seq.length;return PAT[id].d.slice();}}return len===72?PAT.e3.d.slice():PAT.e2.d.slice();};
+  let q=[],tick=0;const ev=[];
+  const pk=picker(cfg),pick=len=>PAT[pk(len)].d.slice();
   const gIdx=t=>{const r=t%M;let g=0;gst.forEach((s,k)=>{if(r>=s)g=k;});return g;};
   notes.forEach(o=>{
     // segments join on the next beat: rhythm pattern and tick grid continue; no inter-segment rest
@@ -179,11 +190,38 @@ function apply(notes,cfg){const gs=groups(cfg),M=gs.reduce((a,b)=>a+b,0),gst=gs.
     if(!q.length)q=pick(gs[gIdx(tick)]);
     const d=q.shift();ev.push({...o,tick,dur:d});tick+=d;});
   return {ev,M,gs,gst,total:Math.max(M,Math.ceil(tick/M)*M)};}
-// metronome clicks over the whole timeline: group starts always, accented pulses, optional subdivision (eighths)
-function clicks(tl,cfg){const m=METERS[cfg.meter],acc=accentsOf(cfg),out=[];
-  for(let mt=0;mt<tl.total;mt+=tl.M){let pi=0;tl.gs.forEach((g,gk)=>{for(let p=0;p<g/m.pulse;p++,pi++){const t=mt+tl.gst[gk]+p*m.pulse,st=p===0,lv=acc[pi];
-      if(st||lv>0||cfg.subdiv)out.push({tick:t,level:lv>0?lv:(st?0:"sub")});if(m.pulse===48&&cfg.subdiv)out.push({tick:t+24,level:"sub"});}});}
+// ---- metronome click patterns (Web Audio scheduled by the caller; this module only produces ticks + levels) ----
+// click id "" = follow the chosen 節奏型; q 四分, e 八分, tr 三連音, s 十六分, dot 附點八分+十六分, sw 搖擺, sync 切分音
+const CKIDS=["","q","e","tr","s","dot","sw","sync"];
+const CKN={"":"跟隨節奏型",q:"四分（每拍一下）",e:"八分",tr:"三連音",s:"十六分",dot:"附點八分＋十六分",sw:"搖擺",sync:"切分音"};
+const CKS={"":"跟隨",q:"四分",e:"八分",tr:"三連音",s:"十六分",dot:"附點",sw:"搖擺",sync:"切分"};
+const CKD={q:[48],e:[24,24],tr:[16,16,16],s:[12,12,12,12],dot:[36,12],sw:[32,16],sync:[24,48,24]};
+const effClick=cfg=>cfg.click||(cfg.subdiv?"e":"");
+function clickChoices(cfg){if(!cfg.meter)return CKIDS.slice();
+  const gs=groups(cfg),d48=gs.every(g=>g%48===0),r=["","q","e"];if(d48)r.push("tr");r.push("s");if(d48)r.push("dot","sw");if(gs.length>=2&&gs[0]===48&&gs[1]===48)r.push("sync");return r;}
+// tick offsets (inside one beat-group of g ticks) where the click sounds
+function clickOffs(id,g,gk,pat){const r=[];let t;
+  switch(id){
+    case "q":return [0];
+    case "e":for(t=0;t<g;t+=24)r.push(t);return r;
+    case "tr":for(t=0;t<g;t+=16)r.push(t);return r;
+    case "s":for(t=0;t<g;t+=12)r.push(t);return r;
+    case "dot":for(t=0;t<g;t+=48){r.push(t);if(t+36<g)r.push(t+36);}return r;
+    case "sw":for(t=0;t<g;t+=48){r.push(t);if(t+32<g)r.push(t+32);}return r;
+    case "sync":return g===48?(gk%2?[24]:[0,24]):[0];
+    default:{if(!pat)return [0];t=0;PAT[pat].d.forEach(d=>{r.push(t);t+=d;});return r;}}}
+// metronome clicks over the whole timeline: levels 2 = bar downbeat, 1 = other strong beat, 0 = normal beat, "sub" = soft subdivision
+function clicks(tl,cfg){const m=METERS[cfg.meter],acc=accentsOf(cfg),out=[],id=effClick(cfg),pk=picker(cfg);
+  const last=tl.ev&&tl.ev.length?tl.ev[tl.ev.length-1]:null,tailT=last&&last.long?last.tick:Infinity;
+  for(let mt=0;mt<tl.total;mt+=tl.M){let pi=0;tl.gs.forEach((g,gk)=>{const gt=mt+tl.gst[gk],np=g/m.pulse,pat=id===""?pk(g):null,offs=gt>=tailT?[0]:clickOffs(id,g,gk,pat),set=new Map();
+    offs.forEach(o=>{if(o>=g)return;const onP=o%m.pulse===0,a=onP?acc[pi+o/m.pulse]:0;set.set(o,a>0?a:(o===0?0:"sub"));});
+    for(let p=0;p<np;p++){const a=acc[pi+p];if(a>0&&!set.has(p*m.pulse))set.set(p*m.pulse,a);}
+    [...set.entries()].sort((x,y)=>x[0]-y[0]).forEach(([o,lv])=>out.push({tick:gt+o,level:lv}));pi+=np;});}
   return out;}
+// free (簡易) mode: one beat = one bow; click offsets as fractions of the beat. n = beat number since start (for 切分音 which spans two beats)
+const SIMPLE={q:[0],e:[0,.5],tr:[0,1/3,2/3],s:[0,.25,.5,.75],dot:[0,.75],sw:[0,2/3]};
+function simpleOffsets(id,n){if(id==="sync")return n%2?[.5]:[0,.5];return SIMPLE[id]||[0];}
+const countBeats=cfg=>groups(cfg).length;
 function countIn(cfg){const m=METERS[cfg.meter],acc=accentsOf(cfg),gs=groups(cfg),out=[];let t=0,n=1,pi=0;
   gs.forEach(g=>{for(let p=0;p<g/m.pulse;p++,pi++){if(p===0||acc[pi]>0)out.push({tick:t,level:acc[pi]>0?acc[pi]:0,n:p===0?n++:null});t+=m.pulse;}});return out;}
 // bows: every N notes / every beat-group / every measure; each segment restarts (k=0 -> chosen start bow); final long note own bow
@@ -199,9 +237,8 @@ function measures(tl,cfg){const m=METERS[cfg.meter],acc=accentsOf(cfg),ms={};
   return Object.values(ms).sort((a,b)=>a.idx-b.idx);}
 const grName=cfg=>{const m=METERS[cfg.meter];return m.gr.length>1?"（"+grp(cfg).join("+")+"）":"";};
 const label=cfg=>cfg.meter?cfg.meter+grName(cfg)+" · "+seqOf(cfg).map(id=>PAT[id].n).join("→"):"";
-// 5/8 and 7/8 temporarily hidden from UI (code paths kept; add back here to re-enable)
-const ENABLED=["2/4","3/4","4/4","6/8"];
-return {ENABLED,PAT,METERS,plen,groups,pulses,defaultAccents,accentsOf,patternsFor,defaultSeq,seqOf,apply,clicks,countIn,bows,measures,label,unit:cfg=>METERS[cfg.meter].unit,unitName:cfg=>METERS[cfg.meter].un};
+const ENABLED=["2/4","3/4","4/4","5/8","6/8","7/8"];
+return {ENABLED,PAT,METERS,plen,groups,pulses,defaultAccents,accentsOf,patternsFor,defaultSeq,seqOf,apply,clicks,countIn,bows,measures,label,picker,CKIDS,CKN,CKS,CKD,clickChoices,clickOffs,effClick,simpleOffsets,countBeats,unit:cfg=>METERS[cfg.meter].unit,unitName:cfg=>METERS[cfg.meter].un};
 })();
 // ===== RH end =====
 /* Clef, accidental and notehead outlines: Bravura font by Steinberg Media Technologies GmbH, SIL Open Font License 1.1 (https://github.com/steinbergmedia/bravura). Paths in font units, 1 staff space = 250. */
@@ -212,7 +249,7 @@ function G(k,x,y,sp){const s=sp/250;return `<path d="${GLY[k]}" transform="trans
 const SP=12,AG={"-2":"ff","-1":"f","0":"n","1":"s","2":"ss"},BOT={alto:24,treble:30};
 const SH=[38,35,39,36,33,37,34],FL=[34,37,33,36,32,35,31],SO=[3,0,4,1,5,2,6],FO=[6,2,5,1,4,0,3];
 const CG=c=>c==="treble"?["g",2]:["c",4];
-const SYS_TOP=4.5*SP,SYS_H=SYS_TOP+4*SP+4.2*SP;
+const SYS_TOP=6.5*SP,SYS_H=SYS_TOP+4*SP+4.2*SP;
 function headerW(fif){return 3.2*SP+Math.abs(fif)*1.1*SP+SP;}
 // layout: returns {W,pages:[{systems:[{y,measures:[{bow,x0,x1}]}]}],per page svg strings}
 function layoutScore(list,fif,W,availH){
@@ -249,7 +286,7 @@ function layoutScore(list,fif,W,availH){
           if(nn.a!==exp){s+=G(AG[nn.a],xa-1.4*SP,y,SP);st[L.step(nn)]=nn.a;}
           for(let q=-2;q>=p;q-=2)s+=`<line x1="${xa-4}" x2="${xa+SP*1.2+4}" y1="${Y(q)}" y2="${Y(q)}" stroke="#222" stroke-width="1.3"/>`;
           for(let q=10;q<=p;q+=2)s+=`<line x1="${xa-4}" x2="${xa+SP*1.2+4}" y1="${Y(q)}" y2="${Y(q)}" stroke="#222" stroke-width="1.3"/>`;
-          np[b.start+j]={page:pi,sys:si,x:xa,y0:top-3.2*SP,y1:top+7.2*SP,hy:y,up:p<4};s+=`<g class="nh" data-b="${it.bi}" data-j="${j}" data-i="${b.start+j}" data-x="${xa.toFixed(1)}">${G(b.long?"nh":"nb",xa,y,SP)}</g>`;
+          np[b.start+j]={page:pi,sys:si,x:xa,y0:top-5.2*SP,y1:top+7.2*SP,hy:y,up:p<4,staffTop:top};s+=`<g class="nh" data-b="${it.bi}" data-j="${j}" data-i="${b.start+j}" data-x="${xa.toFixed(1)}">${G(b.long?"nh":"nb",xa,y,SP)}</g>`;
           s+=p<4?`<line x1="${xa+SP*1.15}" x2="${xa+SP*1.15}" y1="${y-1}" y2="${y-3.5*SP}" stroke="#222" stroke-width="1.3"/>`
                 :`<line x1="${xa+0.6}" x2="${xa+0.6}" y1="${y+1}" y2="${y+3.5*SP}" stroke="#222" stroke-width="1.3"/>`;
           x+=3.2*SP*k;});
@@ -292,7 +329,7 @@ function layoutRhythm(ms,fif,W,availH,opts){
           if(nn.a!==exp){s+=G(AG[nn.a],xa-1.4*SP,y,SP);st[L.step(nn)]=nn.a;}
           for(let q=-2;q>=p;q-=2)s+=ln_(xa-4,Y(q),xa+SP*1.2+4,Y(q));
           for(let q=10;q<=p;q+=2)s+=ln_(xa-4,Y(q),xa+SP*1.2+4,Y(q));
-          np[o.i]={page:pi,sys:si,x:xa,y0:top-3.2*SP,y1:top+7.2*SP,hy:y,up:p<4};
+          np[o.i]={page:pi,sys:si,x:xa,y0:top-5.2*SP,y1:top+7.2*SP,hy:y,up:p<4,staffTop:top};
           s+=`<g class="nh" data-i="${o.i}" data-x="${xa.toFixed(1)}">${G(d>=96?"nh":"nb",xa,y,SP)}</g>`;
           if([18,36,72,144].includes(d))s+=`<circle cx="${(xa+1.75*SP).toFixed(1)}" cy="${(p%2===0?y-SP*0.5:y).toFixed(1)}" r="${(SP*0.2).toFixed(1)}"/>`;
           heads.push({o,xa,y,p});x+=nw(d)*k;});
@@ -301,19 +338,20 @@ function layoutRhythm(ms,fif,W,availH,opts){
         const beamable=h=>h.o.dur<48&&h.o.dur!==32&&!h.o.long;
         Object.values(byG).forEach(hs=>{const runs=[];let run=[];hs.forEach(h=>{if(beamable(h))run.push(h);else{if(run.length)runs.push(run);run=[];runs.push([h]);}});if(run.length)runs.push(run);
           runs.forEach(r=>{
-            if(r.length===1){const h=r[0];if(h.o.dur>=192)return;h.up=h.p<4;const sx=h.up?h.xa+SP*1.15:h.xa+0.6,ey=h.up?h.y-3.5*SP:h.y+3.5*SP;s+=ln_(sx,h.up?h.y-1:h.y+1,sx,ey);
+            if(r.length===1){const h=r[0];if(h.o.dur>=192)return;h.up=h.p<4;const sx=h.up?h.xa+SP*1.15:h.xa+0.6,ey=h.up?h.y-3.5*SP:h.y+3.5*SP;if(np[h.o.i]&&h.up)np[h.o.i].stemTip=ey;s+=ln_(sx,h.up?h.y-1:h.y+1,sx,ey);
               if(beamable(h))for(let f=0;f<lv(h.o.dur);f++){const fy=h.up?ey+f*0.9*SP:ey-f*0.9*SP,sg=h.up?1:-1;s+=`<path d="M${sx.toFixed(1)} ${fy.toFixed(1)}C${(sx+0.2*SP).toFixed(1)} ${(fy+sg*1.2*SP).toFixed(1)} ${(sx+1.2*SP).toFixed(1)} ${(fy+sg*1.4*SP).toFixed(1)} ${(sx+0.9*SP).toFixed(1)} ${(fy+sg*2.8*SP).toFixed(1)}" fill="none" stroke="#222" stroke-width="1.5"/>`;}
               return;}
             const up=r.reduce((a,h)=>a+h.p,0)/r.length<4,by=up?Math.min(...r.map(h=>h.y))-3.3*SP:Math.max(...r.map(h=>h.y))+3.3*SP,sxs=r.map(h=>up?h.xa+SP*1.15:h.xa+0.6);
-            r.forEach((h,q)=>{h.up=up;if(np[h.o.i])np[h.o.i].up=up;s+=ln_(sxs[q],up?h.y-1:h.y+1,sxs[q],by);});s+=beam(sxs[0],sxs[sxs.length-1],by,up);
+            r.forEach((h,q)=>{h.up=up;if(np[h.o.i]){np[h.o.i].up=up;if(up)np[h.o.i].stemTip=by;}s+=ln_(sxs[q],up?h.y-1:h.y+1,sxs[q],by);});s+=beam(sxs[0],sxs[sxs.length-1],by,up);
             const yb=up?by+0.8*SP:by-0.8*SP;
             r.forEach((h,q)=>{if(lv(h.o.dur)<2)return;const L2=q>0&&lv(r[q-1].o.dur)>=2,R2=q<r.length-1&&lv(r[q+1].o.dur)>=2;
               if(R2)s+=beam(sxs[q],sxs[q+1],yb,up);else if(!L2){const e=q>0?sxs[q]-SP:sxs[q]+SP;s+=beam(Math.min(sxs[q],e),Math.max(sxs[q],e),yb,up);}});});
           if(hs.some(h=>h.o.dur===16||h.o.dur===32)){const up=hs[0].up!==false,ys=hs.map(h=>h.y),tx=(hs[0].xa+hs[hs.length-1].xa)/2+SP*0.6;
             const ty=up?Math.min(Math.min(...ys)-4.4*SP,top-1.2*SP):Math.max(Math.max(...ys)+5.4*SP,top+6*SP);s+=`<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" font-size="${SP*1.1}" font-style="italic" font-family="Georgia,serif" text-anchor="middle">3</text>`;}});
-        if(opts.accMarks)heads.forEach(h=>{if(!(h.o.acc>0))return;const ax=h.xa+0.05*SP,ay=h.up?Math.max(h.y+1.5*SP,top+5*SP):Math.min(h.y-1.5*SP,top-1*SP);
-          s+=h.o.acc===2?`<path d="M${ax.toFixed(1)} ${(ay-0.4*SP).toFixed(1)}L${(ax+1.3*SP).toFixed(1)} ${ay.toFixed(1)}L${ax.toFixed(1)} ${(ay+0.4*SP).toFixed(1)}" fill="none" stroke="#8b3a3a" stroke-width="1.6"/>`
-                        :`<line x1="${ax.toFixed(1)}" x2="${(ax+1.2*SP).toFixed(1)}" y1="${ay.toFixed(1)}" y2="${ay.toFixed(1)}" stroke="#8b3a3a" stroke-width="1.6"/>`;});
+        if(opts.accMarks)heads.forEach(h=>{if(!(h.o.acc>0))return;const ax=h.xa+0.05*SP,gap=1.25*SP,half=h.o.acc===2?0.4*SP:0.15*SP,ay=h.up?h.y+gap:h.y-gap,y0=ay-half,y1=ay+half;
+          if(np[h.o.i]){np[h.o.i].acc={x0:ax,x1:ax+1.3*SP,y0,y1};if(!h.up)np[h.o.i].accTop=y0;}
+          s+=h.o.acc===2?`<path class="accmk" data-i="${h.o.i}" d="M${ax.toFixed(1)} ${y0.toFixed(1)}L${(ax+1.3*SP).toFixed(1)} ${ay.toFixed(1)}L${ax.toFixed(1)} ${y1.toFixed(1)}" fill="none" stroke="#8b3a3a" stroke-width="1.6"/>`
+                        :`<line class="accmk" data-i="${h.o.i}" x1="${ax.toFixed(1)}" x2="${(ax+1.2*SP).toFixed(1)}" y1="${ay.toFixed(1)}" y2="${ay.toFixed(1)}" stroke="#8b3a3a" stroke-width="1.6"/>`;});
         x+=SP*k;const bx=Math.min(x,W-4),fin=it.m.notes.some(o=>o.long);
         s+=ln_(bx,top,bx,top+4*SP,fin?3:1.5);if(fin)s+=ln_(bx-3.5,top,bx-3.5,top+4*SP,1);
         body+=s;where[it.mi]={page:pi,x0:x0-2,x1:bx+2,y0:top-3.2*SP,y1:top+7.2*SP,sys:si};});
@@ -365,11 +403,14 @@ function availH(){const s=$("staff"),top=s.getBoundingClientRect().top+scrollY,b
 // whole key laid out (measures never split across systems); v4 while playing: paginated to the viewport
 function ensureScore(){const cw=$("staff").clientWidth||360,spPx=cw<520?6.2:cw<900?7.4:8.6,W=Math.round(cw*SP/spPx),H=(timer&&!MINI)?availH()*SP/spPx-6:Infinity;
   const key=[W,Math.round(H),full.length,$("startbow").value,JSON.stringify(SEGS),$("key").value,$("src").value,$("n").value,RON?JSON.stringify(rcfg())+RS.accMarks+RS.bowmode:""].join("|");if(SC&&key===scKey)return;scKey=key;SC=addBowMarks(RON?layoutRhythm(FULLMS,fif,W,H,{ts:RS.meter,accMarks:RS.accMarks}):layoutScore(full,fif,W,H),list);curPage=-1;}
-function addBowMarks(sc,bl){const su=$("startbow").value==="up",S=1.6*SP,add={};
-  bl.forEach((b,i)=>{const q=sc.np[b.start];if(!q||q.hy==null)return;const d=L.bowDir(b.k??i,su),top=q.y0+3.2*SP;
-    const yb=Math.min(top-0.7*SP,q.up?q.hy-4.1*SP:q.hy-1.1*SP),x=q.x+0.6*SP-S/2,y=yb-S;
+function addBowMarks(sc,bl){const su=$("startbow").value==="up",S=1.6*SP,gap=0.3*SP,add={};
+  bl.forEach((b,i)=>{const q=sc.np[b.start];if(!q||q.hy==null)return;const d=L.bowDir(b.k??i,su),top=q.staffTop??(q.y0+5.2*SP);
+    let yb=Math.min(top-0.7*SP,q.up?q.hy-4.1*SP:q.hy-1.15*SP);
+    if(q.stemTip!=null)yb=Math.min(yb,q.stemTip-0.35*SP);
+    if(q.accTop!=null)yb=Math.min(yb,q.accTop-gap);
+    const x=q.x+0.6*SP-S/2,y=yb-S;if(y<q.y0)q.y0=y-2;
     const path=d==="down"?"M2 22V2H22V22H18.6V6.6H5.4V22Z":"M2 2H6.1L12 17.2L17.9 2H22L13.8 22H10.2Z";
-    add[q.page]=(add[q.page]||"")+`<path class="bowmk" d="${path}" fill="#8b3a3a" transform="translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${(S/24).toFixed(3)})"/>`;});
+    add[q.page]=(add[q.page]||"")+`<path class="bowmk" data-i="${b.start}" d="${path}" fill="#8b3a3a" transform="translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${(S/24).toFixed(3)})"/>`;});
   sc.pages.forEach((pg,k)=>{if(add[k])pg.svg=pg.svg.replace("</g></svg>",add[k]+"</g></svg>");});return sc;}
 function setPage(p){if(p===curPage)return;curPage=p;const pg=SC.pages[p];$("page").innerHTML=pg.svg;
   const pl=$("pglbl");if(pl)pl.textContent=SC.pages.length>1?`第 ${p+1} / ${SC.pages.length} 頁`:"";
@@ -412,8 +453,8 @@ function placeBox(i){updRangeUI();const b=list[i];
   drawRange();}
 let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{SC=null;show(pos);},150);});
 // ===== rhythm engine (meter-aware scheduling) =====
-let RON=false,TL=null,FULLMS=null,RT=null,miniKey="";const RS={meter:"",grouping:0,seq:[],accents:[],bowmode:"n",subdiv:false,accMarks:false};
-function rcfg(){return {meter:RS.meter,grouping:RS.grouping,seq:RS.seq,accents:RS.accents,subdiv:RS.subdiv};}
+let RON=false,TL=null,FULLMS=null,RT=null,miniKey="";const RS={meter:"",grouping:0,seq:[],accents:[],bowmode:"n",click:"",accMarks:false};
+function rcfg(){return {meter:RS.meter,grouping:RS.grouping,seq:RS.seq,accents:RS.accents,click:RS.click};}
 function rspt(){return 60/+$("bpm").value/RH.unit(rcfg());}
 function rT(x){let g=RT.segs[0];for(const s of RT.segs)if(s.a<=x)g=s;return g.t0+x*g.spt;}
 function rstart(){const spt=rspt(),b=list[pos],c0=ctx.currentTime+0.1,ci=$("countin").checked;
@@ -446,20 +487,20 @@ function flushV(){if(!ctx)return;const now=heardNow()+0.008;while(VQ.length&&VQ[
 function vloop(){rafId=0;if(timer)tick();flushV();if(timer||VQ.length)kickV();}
 function kickV(){if(!rafId)rafId=requestAnimationFrame(vloop);}
 function stick(){tick();flushV();}
-let startBow=0,endT=null,lastToggle=-1e9,liveBow=-1;
+let startBow=0,endT=null,lastToggle=-1e9,liveBow=-1,nClk=0;
 
 function tick(){if(RON)return rtick();const spb=60/+$("bpm").value;
   while(next<ctx.currentTime+LA){const t=next,ms=Math.max(0,(t-ctx.currentTime)*1000);
     if(cin>0){const k=4-cin;click(t,k===0);if(window.onClickSched)window.onClickSched(performance.now()/1000+(t-ctx.currentTime));atAudio(t,()=>{$("status").textContent=`預備 ${k+1}`;flash(k===0)});cin--;}
     else{if(beat>rangeB()){if($("end").value==="loop"){beat=rangeA();if(window.onCycleEnd)window.onCycleEnd();}else{if(!endT){endT=setTimeout(()=>{endT=null;stop(true)},ms+Math.round(spb*1000));}return;}}
-      const i=beat,acc=$("accent").checked&&(i===startBow||!!list[i].segFirst);click(t,acc);if(window.onBowSched)window.onBowSched(i,performance.now()/1000+(t-ctx.currentTime),spb,list);atAudio(t,()=>{liveBow=i;show(i);flash(acc);if(window.onBowShown)window.onBowShown(i);});beat++;}
+      const i=beat,acc=$("accent").checked&&(i===startBow||!!list[i].segFirst);{const so=RH.simpleOffsets(RS.click,nClk++);if(so.includes(0))click(t,acc);so.forEach(f=>{if(f>0){const ts=t+f*spb;click(ts,"sub");if(window.onClickSched)window.onClickSched(performance.now()/1000+(ts-ctx.currentTime));}});}if(window.onBowSched)window.onBowSched(i,performance.now()/1000+(t-ctx.currentTime),spb,list);atAudio(t,()=>{liveBow=i;show(i);flash(acc);if(window.onBowShown)window.onBowShown(i);});beat++;}
     next+=spb;}}
 function start(){if(timer)return;tipDone();clearTimeout(endT);endT=null;if(!ctx||ctx.state==="closed")ctx=new (window.AudioContext||window.webkitAudioContext)();window.__ctx=ctx;
   try{const p=ctx.resume();if(p&&p.catch)p.catch(()=>{});const sb=ctx.createBufferSource();sb.buffer=ctx.createBuffer(1,1,22050);sb.connect(ctx.destination);sb.start(0);}catch(e){}build();if(window.onStart)window.onStart();
-  selAnchor=null;if(pos<rangeA()||pos>rangeB())pos=rangeA();beat=pos;startBow=pos;liveBow=-1;cin=$("countin").checked?4:0;next=ctx.currentTime+0.1;if(RON)rstart();timer=setInterval(stick,25);kickV();$("go").textContent="停止";$("go").className="stop";show(pos);}
+  selAnchor=null;if(pos<rangeA()||pos>rangeB())pos=rangeA();beat=pos;startBow=pos;liveBow=-1;nClk=0;cin=$("countin").checked?4:0;next=ctx.currentTime+0.1;if(RON)rstart();timer=setInterval(stick,25);kickV();$("go").textContent="停止";$("go").className="stop";show(pos);}
 function stop(atEnd){VQ.length=0;clearTimeout(endT);endT=null;const was=!!timer;clearInterval(timer);timer=null;liveBow=-1;if(was&&window.onStop)setTimeout(()=>window.onStop(atEnd===true),0);$("go").textContent="開始";$("go").className="";show(pos);$("status").textContent="已停止";}
 function goto(i){i=Math.max(0,Math.min(list.length-1,i));if(timer)i=Math.max(rangeA(),Math.min(rangeB(),i));
-  if(timer){VQ.length=0;beat=i;startBow=-1;cin=0;liveBow=i;next=ctx.currentTime+0.05;if(RON){RT.segs=[{a:0,t0:ctx.currentTime+0.05-list[i].tick*RT.spt,spt:RT.spt}];RT.bi=i;RT.cq=[];RT.ci=TL.clicks.findIndex(c=>c.tick>=list[i].tick);if(RT.ci<0)RT.ci=TL.clicks.length;}} // jump: next click plays bow i
+  if(timer){VQ.length=0;beat=i;startBow=-1;cin=0;liveBow=i;nClk=0;next=ctx.currentTime+0.05;if(RON){RT.segs=[{a:0,t0:ctx.currentTime+0.05-list[i].tick*RT.spt,spt:RT.spt}];RT.bi=i;RT.cq=[];RT.ci=TL.clicks.findIndex(c=>c.tick>=list[i].tick);if(RT.ci<0)RT.ci=TL.clicks.length;}} // jump: next click plays bow i
   show(i);}
 function toggle(){const t=performance.now();if(t-lastToggle<350)return;lastToggle=t;timer?stop():start();}
 $("go").onclick=e=>{e.stopPropagation();toggle();};window.__goto=i=>goto(i);window.__toggle=()=>toggle();window.__toggleRaw=()=>timer?stop():start();window.__playing=()=>!!timer;window.__rebuild=()=>{build();if(timer)beat=pos;show(pos);};
@@ -491,37 +532,72 @@ st.addEventListener("pointerup",e=>{if(!pd||timer){pd=null;return;}const h=pd.h;
 $("rng").addEventListener("click",e=>{const x=e.target.closest(".rgx");if(!x)return;e.stopPropagation();SEGS.splice(+x.dataset.seg,1);selAnchor=null;rebuildSel(false);});
 $("rangeclr").onclick=e=>{e.stopPropagation();window.__clearRange();};
 // ===== 節奏設定 UI =====
-function rhyRender(){if(window.__syncNotation)window.__syncNotation();const on=!!RS.meter;$("rhyopts").style.display=on?"":"none";$("bpmlbl").textContent=on?`速度 BPM（${RH.unitName(rcfg())}）`:"速度 BPM";$("accentlbl").style.display=on?"none":"";
-  if(!on)return;const cfg=rcfg(),M=RH.METERS[RS.meter],e8=M.pulse===24;
+const RHK="bowMetronome.rhythm.v1";
+function saveRh(){try{localStorage.setItem(RHK,JSON.stringify({meter:RS.meter,grouping:RS.grouping,seq:RS.seq,accents:RS.accents,bowmode:RS.bowmode,click:RS.click,accMarks:RS.accMarks}));}catch(e){}}
+function loadRh(){try{const o=JSON.parse(localStorage.getItem(RHK)||"null");if(!o||typeof o!=="object")return;
+  const m=RH.ENABLED.includes(o.meter)?o.meter:"";RS.meter=m;
+  if(m){const M=RH.METERS[m];RS.grouping=Number.isInteger(o.grouping)&&o.grouping>=0&&o.grouping<M.gr.length?o.grouping:0;const c0={meter:m,grouping:RS.grouping};
+    RS.seq=RH.seqOf({...c0,seq:Array.isArray(o.seq)?o.seq.filter(id=>RH.PAT[id]):[]});
+    RS.accents=Array.isArray(o.accents)&&o.accents.length===RH.pulses(c0)&&o.accents.every(v=>v===0||v===1||v===2)?o.accents:RH.defaultAccents(c0);}
+  RS.bowmode=["n","beat","measure"].includes(o.bowmode)?o.bowmode:"n";RS.accMarks=!!o.accMarks;
+  RS.click=RH.clickChoices(rcfg()).includes(o.click)?o.click:"";}catch(e){}}
+// small notation icon for a duration list (ticks, quarter = 48): noteheads, stems, beams, dots, triplet "3"
+function patIcon(durs){const n=durs.length,tot=durs.reduce((a,b)=>a+b,0),hy=28,ty=11,lv=d=>d>=48?0:d===12?2:1,tri=durs.some(d=>d===16||d===32);let on=0,s="";const xs=durs.map(d=>{const x=n===1?32:10+on/tot*44;on+=d;return x;});
+  durs.forEach((d,i)=>{const x=xs[i];s+=`<ellipse cx="${x.toFixed(1)}" cy="${hy}" rx="3.6" ry="2.7" transform="rotate(-20 ${x.toFixed(1)} ${hy})" fill="currentColor"/><line x1="${(x+3.3).toFixed(1)}" y1="${hy-1}" x2="${(x+3.3).toFixed(1)}" y2="${ty}" stroke="currentColor" stroke-width="1.2"/>`;
+    if(d===36||d===72)s+=`<circle cx="${(x+7.5).toFixed(1)}" cy="${hy+.5}" r="1.1" fill="currentColor"/>`;});
+  let i=0;while(i<n){if(!lv(durs[i])){i++;continue;}let j=i;while(j+1<n&&lv(durs[j+1])>0)j++;const x1=xs[i]+3.3,x2=xs[j]+3.3;
+    if(j>i){s+=`<rect x="${x1.toFixed(1)}" y="${ty}" width="${(x2-x1).toFixed(1)}" height="2.2" fill="currentColor"/>`;
+      for(let k=i;k<=j;k++)if(lv(durs[k])===2){const xk=xs[k]+3.3,r=k<j&&lv(durs[k+1])===2,l=k>i&&lv(durs[k-1])===2;
+        if(r)s+=`<rect x="${xk.toFixed(1)}" y="${ty+3.4}" width="${(xs[k+1]-xs[k]).toFixed(1)}" height="2.2" fill="currentColor"/>`;else if(!l)s+=`<rect x="${(k>i?xk-5:xk).toFixed(1)}" y="${ty+3.4}" width="5" height="2.2" fill="currentColor"/>`;}}
+    else{for(let f=0;f<lv(durs[i]);f++)s+=`<path d="M${x1.toFixed(1)} ${ty+f*3.4} q4.5 2.5 3 8" fill="none" stroke="currentColor" stroke-width="1.3"/>`;}
+    i=j+1;}
+  if(tri)s+=`<text x="${(n===1?32:(xs[0]+xs[n-1])/2+3).toFixed(1)}" y="8" font-size="8.5" font-style="italic" font-family="Georgia,serif" text-anchor="middle" fill="currentColor">3</text>`;
+  return `<svg viewBox="0 0 64 34" aria-hidden="true">${s}</svg>`;}
+function countinText(){if(!RS.meter)return "預備拍（一小節 4 拍）";const n=RH.countBeats(rcfg());return `預備拍（${RS.meter} 一小節 ${n} 拍${RS.meter==="6/8"?"，附點四分為一拍":""}）`;}
+function rhyRender(){const on=!!RS.meter,cfg=rcfg();
+  $("meterseg").innerHTML=[["","自由"],...RH.ENABLED.map(m=>[m,m])].map(([v,t])=>`<button type="button" data-m="${v}" class="${v===RS.meter?"on":""}">${t}</button>`).join("");
+  $("patwrap").style.display=on?"":"none";$("freehint").style.display=on?"none":"";$("bowmode").value=RS.bowmode;
+  $("bpmlbl").textContent=on?`速度 BPM（${RH.unitName(cfg)}）`:"速度 BPM";$("accentlbl").style.display=on?"none":"";$("countinlbl").textContent=countinText();
+  if(window.__syncNotation)window.__syncNotation();
+  if(!on)return;const M=RH.METERS[RS.meter],e8=M.pulse===24,sel=new Set(RH.seqOf(cfg));
+  $("patgrid").innerHTML=RH.patternsFor(cfg).map(id=>`<button type="button" class="pb${sel.has(id)?" on":""}" data-id="${id}" title="${RH.PAT[id].n}" aria-label="${RH.PAT[id].n}">${patIcon(RH.PAT[id].d)}</button>`).join("");
   $("grplbl").style.display=M.gr.length>1?"":"none";$("grouping").innerHTML=M.gr.map((g,k)=>`<option value="${k}"${k===RS.grouping?" selected":""}>${g.join("+")}</option>`).join("");
   $("seq").innerHTML=RH.seqOf(cfg).map((id,k)=>`<span class="chip">${RH.PAT[id].n}${e8?`<small>（${RH.plen(id)/24}♪）</small>`:""}<b data-k="${k}" title="移除">✕</b></span>`).join('<span class="arr">→</span>');
   $("patadd").innerHTML=RH.patternsFor(cfg).map(id=>`<option value="${id}">${RH.PAT[id].n}${e8?`（${RH.plen(id)/24}♪）`:""}</option>`).join("");
   const acc=RH.accentsOf(cfg),g=M.gr[RS.grouping]||M.gr[0];let h="",pi=0;g.forEach(p=>{h+=`<span class="accg">`;for(let j=0;j<p;j++,pi++)h+=`<button class="accb a${acc[pi]}" data-p="${pi}">${pi+1}</button>`;h+=`</span>`;});$("accrow").innerHTML=h;}
-function rhyChanged(){if(timer)stop();build();SC=null;miniKey="";show(Math.min(pos,list.length-1));rhyRender();}
-$("meter").onchange=()=>{RS.meter=RH.ENABLED.includes($("meter").value)?$("meter").value:"";$("meter").value=RS.meter;RS.grouping=0;if(RS.meter){const c=rcfg();RS.seq=RH.defaultSeq(c);RS.accents=RH.defaultAccents(c);}rhyChanged();};
-$("grouping").onchange=()=>{RS.grouping=+$("grouping").value;RS.accents=RH.defaultAccents(rcfg());RS.seq=RH.seqOf(rcfg());rhyChanged();};
+function rhyChanged(){if(timer)stop();build();SC=null;miniKey="";show(Math.min(pos,list.length-1));rhyRender();saveRh();}
+function setMeter(m){m=RH.ENABLED.includes(m)?m:"";RS.meter=m;RS.grouping=0;if(m){const c=rcfg();RS.seq=RH.seqOf(c);RS.accents=RH.defaultAccents(c);}if(!RH.clickChoices(rcfg()).includes(RS.click))RS.click="";rhyChanged();}
+// live click-pattern change: rebuild the click grid and continue from the first click that has not been scheduled yet
+function reclick(){if(!RON||!TL)return;const nt=timer&&RT&&RT.ci<TL.clicks.length?TL.clicks[RT.ci].tick:TL.total;TL.clicks=RH.clicks(TL,rcfg());if(timer&&RT){const k=TL.clicks.findIndex(c=>c.tick>=nt);RT.ci=k<0?TL.clicks.length:k;}}
+window.__setClick=id=>{if(!RH.clickChoices(rcfg()).includes(id))id="";RS.click=id;saveRh();reclick();rhyRender();if(window.__renderClk)window.__renderClk();};
+$("meterseg").onclick=e=>{const b=e.target.closest("button[data-m]");if(!b)return;e.preventDefault();setMeter(b.dataset.m);};
+$("patgrid").onclick=e=>{const b=e.target.closest("button[data-id]");if(!b)return;e.preventDefault();RS.seq=[b.dataset.id];rhyChanged();};
+$("grouping").onchange=()=>{RS.grouping=+$("grouping").value;RS.accents=RH.defaultAccents(rcfg());RS.seq=RH.seqOf(rcfg());if(!RH.clickChoices(rcfg()).includes(RS.click))RS.click="";rhyChanged();};
 $("patbtn").onclick=e=>{e.preventDefault();RS.seq=[...RS.seq,$("patadd").value];rhyChanged();};
 $("patclr").onclick=e=>{e.preventDefault();RS.seq=[];rhyChanged();};
 $("seq").onclick=e=>{const b=e.target.closest("b[data-k]");if(!b)return;RS.seq=RH.seqOf(rcfg()).filter((_,k)=>k!==+b.dataset.k);rhyChanged();};
 $("accrow").onclick=e=>{const b=e.target.closest(".accb");if(!b)return;e.preventDefault();const a=RH.accentsOf(rcfg()).slice(),p=+b.dataset.p;a[p]=a[p]===2?1:a[p]===1?0:2;RS.accents=a;rhyChanged();};
 $("accreset").onclick=e=>{e.preventDefault();RS.accents=RH.defaultAccents(rcfg());rhyChanged();};
 $("bowmode").onchange=()=>{RS.bowmode=$("bowmode").value;rhyChanged();};
-$("subdiv").onchange=()=>{RS.subdiv=$("subdiv").checked;rhyChanged();};
 $("accmarks").onchange=()=>{RS.accMarks=$("accmarks").checked;rhyChanged();};
 {const MK="bowMetronome.met.v1";let on=true;try{on=localStorage.getItem(MK)!=="0";}catch(e){}
   const dov=$("dialov"),bpmEl=$("bpm"),mn=+bpmEl.min,mx=+bpmEl.max;
   function setMet(v,open){on=!!v;window.__metOn=on;$("meton").checked=on;$("dialon").checked=on;$("metbtn").classList.toggle("off",!on);$("metslash").style.display=on?"none":"";
     try{localStorage.setItem(MK,on?"1":"0");}catch(e){}if(open&&on)openDial();}
+  function renderClk(){const cfg=rcfg(),ch=RH.clickChoices(cfg);if(!ch.includes(RS.click))RS.click="";
+    $("clkgrid").innerHTML=ch.map(id=>{const lab=RH.CKN[id],inner=id===""?`<span class="fl">跟隨</span>`:patIcon(RH.CKD[id]);return `<button type="button" class="pb${id===RS.click?" on":""}" data-c="${id}" title="${lab}" aria-label="${lab}">${inner}</button>`;}).join("");}
+  window.__renderClk=renderClk;
   function dialRender(){const v=+bpmEl.value;$("dialbpm").textContent=v;$("dialunit").textContent=RS.meter?"BPM（"+RH.unitName(rcfg())+"）":"BPM（每弓一拍）";
-    $("dialmeter").textContent=RS.meter?RH.label(rcfg()):"預設節奏";const a=(v-mn)/(mx-mn)*300-150,r=a*Math.PI/180;$("dialknob").setAttribute("cx",(100+92*Math.sin(r)).toFixed(1));$("dialknob").setAttribute("cy",(100-92*Math.cos(r)).toFixed(1));}
+    $("dialmeter").textContent=RS.meter?RH.label(rcfg()):"自由（每弓一拍）";renderClk();const a=(v-mn)/(mx-mn)*300-150,r=a*Math.PI/180;$("dialknob").setAttribute("cx",(100+92*Math.sin(r)).toFixed(1));$("dialknob").setAttribute("cy",(100-92*Math.cos(r)).toFixed(1));}
   function setTempo(v){v=Math.max(mn,Math.min(mx,Math.round(v)));if(v===+bpmEl.value)return;bpmEl.value=v;$("bpmv").textContent=v;retempo();dialRender();}
   window.__setTempo=setTempo;
   bpmEl.addEventListener("input",()=>{retempo();dialRender();});
   let tk="";for(let k=0;k<=30;k++){const r=(k*10-150)*Math.PI/180,r1=k%5?84:80;tk+=`<line x1="${(100+r1*Math.sin(r)).toFixed(1)}" y1="${(100-r1*Math.cos(r)).toFixed(1)}" x2="${(100+88*Math.sin(r)).toFixed(1)}" y2="${(100-88*Math.cos(r)).toFixed(1)}" stroke="#c9bfb2" stroke-width="${k%5?1:2}"/>`;}$("dialticks").innerHTML=tk;
   function openDial(){dialRender();dov.style.display="flex";}function closeDial(){dov.style.display="none";}window.__openDial=openDial;window.__closeDial=closeDial;
   let pulseT=0;window.__dialBeat=acc=>{if(dov.style.display==="none")return;const d=$("dialpulse");d.className=acc?"acc":"on";clearTimeout(pulseT);pulseT=setTimeout(()=>d.className="",110);};
-  $("metbtn").onclick=e=>{e.stopPropagation();openDial();};
+  $("metbtn").onclick=e=>{e.stopPropagation();openDial();};$("clkopen").onclick=e=>{e.preventDefault();e.stopPropagation();openDial();};
   $("meton").onchange=()=>setMet($("meton").checked,true);$("dialon").onchange=()=>setMet($("dialon").checked,false);
+  $("clkgrid").addEventListener("click",e=>{const b=e.target.closest("button[data-c]");if(!b)return;e.stopPropagation();window.__setClick(b.dataset.c);dialRender();});
   dov.addEventListener("click",e=>{e.stopPropagation();if(e.target===dov)closeDial();});$("dialx").onclick=e=>{e.stopPropagation();closeDial();};
   ["pointerdown","pointerup","touchstart","touchend"].forEach(ev=>dov.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));
   $("dialm").onclick=e=>{e.stopPropagation();setTempo(+bpmEl.value-1);};$("dialp").onclick=e=>{e.stopPropagation();setTempo(+bpmEl.value+1);};
@@ -530,10 +606,9 @@ $("accmarks").onchange=()=>{RS.accMarks=$("accmarks").checked;rhyChanged();};
   ring.addEventListener("pointermove",e=>{if(!dg)return;setTempo(dg.v+(e.clientX-dg.x)/6);});
   ["pointerup","pointercancel"].forEach(ev=>ring.addEventListener(ev,()=>{dg=null;}));
   setMet(on,false);
-  const nt=$("notation");window.__syncNotation=()=>{nt.value=RS.meter?"rhythm":"simple";if(dov.style.display!=="none")dialRender();};
-  nt.onchange=()=>{if(nt.value==="rhythm"&&!RS.meter){$("meter").value="4/4";$("meter").onchange();$("rhy").open=true;}else if(nt.value==="simple"&&RS.meter){$("meter").value="";$("meter").onchange();}};}
-window.__rh=()=>({RS,TL,list,spt:rspt()});window.__rhLabel=()=>RS.meter?RH.label(rcfg()):"";
-window.__setRhythm=o=>{Object.assign(RS,o);if(RS.meter&&!RH.ENABLED.includes(RS.meter)){RS.meter="";RS.grouping=0;}$("meter").value=RS.meter;$("bowmode").value=RS.bowmode;$("subdiv").checked=RS.subdiv;$("accmarks").checked=RS.accMarks;rhyChanged();};
+  window.__syncNotation=()=>{if(dov.style.display!=="none")dialRender();};}
+window.__rh=()=>({RS,TL,list,spt:RS.meter?rspt():null});window.__rhLabel=()=>RS.meter?RH.label(rcfg()):"";
+window.__setRhythm=o=>{o={...o};if(o.subdiv&&o.click===undefined)o.click="e";delete o.subdiv;Object.assign(RS,o);if(RS.meter&&!RH.ENABLED.includes(RS.meter)){RS.meter="";RS.grouping=0;}if(!RH.clickChoices(rcfg()).includes(RS.click))RS.click="";$("accmarks").checked=RS.accMarks;rhyChanged();};
 ["key","src","n"].forEach(id=>$(id).onchange=()=>{build();if(timer){beat=pos;if(id!=="n"&&window.onStart)window.onStart();}SC=null;show(pos);});
 $("end").onchange=()=>show(pos);$("startbow").onchange=()=>{SC=null;show(pos);};$("showprev").onchange=()=>show(pos);
 function syncMode(){setTimeout(()=>{try{updRangeUI()}catch(e){}},0);const isM=$("src").value==="mode";$("moderow").style.display=isM?"flex":"none";$("keylbl").style.display=isM?"none":"";
@@ -541,7 +616,7 @@ function syncMode(){setTimeout(()=>{try{updRangeUI()}catch(e){}},0);const isM=$(
 {const o=$("src").onchange;$("src").onchange=()=>{syncMode();o();};["mode","mtonic"].forEach(id=>$(id).onchange=()=>{syncMode();$("key").onchange();});}
 const q=new URLSearchParams(location.search);if(q.get("key")){const qk=L.KEYS.find(k=>k.id===q.get("key"));if(qk&&qk.m==="mode"){const o=document.createElement("option");o.value=qk.id;o.dataset.mode=1;$("key").appendChild(o);}$("key").value=q.get("key");}if(q.get("n"))$("n").value=q.get("n");if(q.get("sb"))$("startbow").value=q.get("sb");{const k=L.KEYS.find(k=>k.id===$("key").value);if(k&&k.m==="mode"){$("src").value="mode";$("mode").value=k.mode;$("mtonic").value=k.pc;}syncMode();}
 {const CK="bowMetronome.countin.v2";try{if(localStorage.getItem(CK)==="0")$("countin").checked=false;}catch(e){}$("countin").addEventListener("change",()=>{try{localStorage.setItem(CK,$("countin").checked?"1":"0");}catch(e){}});}
-rhyRender();build();show(Math.min(+(q.get("i")||0),list.length-1));if(!q.get("i"))$("status").textContent="按「開始」";
+loadRh();rhyRender();build();show(Math.min(+(q.get("i")||0),list.length-1));if(!q.get("i"))$("status").textContent="按「開始」";
 }
 </script><script>
 // ===== PD (pitch detection & matching; pure functions, node-testable) =====
